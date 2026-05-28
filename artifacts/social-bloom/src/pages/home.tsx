@@ -6,7 +6,8 @@ import {
   SiTiktok, 
   SiFacebook, 
   SiX, 
-  SiTelegram 
+  SiTelegram,
+  SiWhatsapp
 } from "react-icons/si";
 import { 
   CheckCircle2, 
@@ -29,6 +30,7 @@ const platforms = [
   { id: "facebook", name: "Facebook", icon: SiFacebook },
   { id: "twitter", name: "Twitter/X", icon: SiX },
   { id: "telegram", name: "Telegram", icon: SiTelegram },
+  { id: "whatsapp", name: "WhatsApp", icon: SiWhatsapp },
 ];
 
 const pricingData: Record<string, any[]> = {
@@ -59,6 +61,16 @@ const pricingData: Record<string, any[]> = {
   telegram: [
     { id: "tg-members", name: "Channel Members", price: 2.99, unit: 100 },
     { id: "tg-views", name: "Post Views", price: 0.59, unit: 1000 },
+  ],
+  whatsapp: [
+    { id: "wa-status-views", name: "Status Views", price: 30, unit: 100, currency: "KES" },
+    { id: "wa-channel-100", name: "Channel Members 100", price: 20, unit: 100, currency: "KES" },
+    { id: "wa-channel-500", name: "Channel Members 500", price: 50, unit: 500, currency: "KES" },
+    { id: "wa-channel-1000", name: "Channel Members 1K", price: 90, unit: 1000, currency: "KES" },
+    { id: "wa-group-100", name: "Group Members 100", price: 25, unit: 100, currency: "KES" },
+    { id: "wa-group-500", name: "Group Members 500", price: 60, unit: 500, currency: "KES" },
+    { id: "wa-group-1000", name: "Group Members 1K", price: 100, unit: 1000, currency: "KES" },
+    { id: "wa-status-1000", name: "Status Views 1000", price: 150, unit: 1000, currency: "KES" },
   ]
 };
 
@@ -79,12 +91,14 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
+  const isKES = selectedService?.currency === "KES";
+
   const calculateTotal = () => {
-    if (!selectedService) return "0.00";
+    if (!selectedService) return isKES ? "0" : "0.00";
     let base = (selectedService.price / selectedService.unit) * quantity;
     if (speed === "express") base *= 1.2;
     if (speed === "ultra") base *= 1.5;
-    return base.toFixed(2);
+    return isKES ? Math.ceil(base).toString() : base.toFixed(2);
   };
 
   const handleOrder = (e: React.FormEvent) => {
@@ -234,7 +248,7 @@ export default function Home() {
                       
                       <h3 className="text-xl font-bold text-white mb-2 relative z-10">{service.name}</h3>
                       <p className="text-muted-foreground text-sm relative z-10">
-                        Starting from <strong className="text-white">${service.price}</strong> per {service.unit}
+                        Starting from <strong className="text-white">{service.currency === "KES" ? `KES ${service.price}` : `$${service.price}`}</strong> per {service.unit}
                       </p>
                       
                       <div className={`mt-6 w-full py-2.5 rounded-lg text-center font-medium transition-colors z-10 relative
@@ -325,15 +339,30 @@ export default function Home() {
                       </div>
 
                       <div className="pt-4 border-t border-white/10">
-                        <div className="flex justify-between items-end mb-6">
+                        <div className="flex justify-between items-end mb-4">
                           <span className="text-muted-foreground">Total Price</span>
-                          <span className="text-3xl font-bold text-white">${calculateTotal()}</span>
+                          <span className="text-3xl font-bold text-white">
+                            {isKES ? `KES ${calculateTotal()}` : `$${calculateTotal()}`}
+                          </span>
                         </div>
+
+                        {/* M-PESA Payment Instructions */}
+                        <div className="rounded-xl border border-green-500/40 bg-green-500/10 p-4 mb-4">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="h-6 w-6 rounded-full bg-green-500 flex items-center justify-center text-xs font-bold text-white">M</div>
+                            <span className="font-bold text-green-400 text-sm">Pay via M-PESA</span>
+                          </div>
+                          <p className="text-xs text-green-300/80 leading-relaxed mb-1">
+                            Send payment to: <strong className="text-green-300">0743 710 474</strong>
+                          </p>
+                          <p className="text-xs text-muted-foreground">After payment, paste your M-PESA transaction code in the URL field above and tap Place Order.</p>
+                        </div>
+
                         <Button type="submit" className="w-full h-14 text-lg font-bold bg-gradient-to-r from-primary to-secondary hover:opacity-90 shadow-[0_0_20px_rgba(59,130,246,0.4)] border-0">
                           Place Order <Zap className="ml-2 h-5 w-5" />
                         </Button>
                         <p className="text-center text-xs text-muted-foreground mt-4 flex items-center justify-center gap-1">
-                          <ShieldCheck className="h-3 w-3" /> Secure SSL Checkout
+                          <ShieldCheck className="h-3 w-3" /> Secure & Confidential
                         </p>
                       </div>
                     </form>
@@ -453,9 +482,9 @@ export default function Home() {
               The premium social media growth partner for creators, agencies, and brands who demand quality and speed.
             </p>
             <div className="flex gap-4 text-muted-foreground">
-              <a href="#" className="hover:text-primary transition-colors"><SiInstagram className="h-5 w-5" /></a>
-              <a href="#" className="hover:text-primary transition-colors"><SiX className="h-5 w-5" /></a>
-              <a href="#" className="hover:text-primary transition-colors"><SiTelegram className="h-5 w-5" /></a>
+              <a href="https://www.facebook.com/hamsogwiji02" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors" title="Facebook: hamsogwiji02"><SiFacebook className="h-5 w-5" /></a>
+              <a href="https://www.instagram.com/hamsogwiji" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors" title="Instagram: @hamsogwiji"><SiInstagram className="h-5 w-5" /></a>
+              <a href="https://www.tiktok.com/@Hamsogwiji" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors" title="TikTok: @Hamsogwiji"><SiTiktok className="h-5 w-5" /></a>
             </div>
           </div>
           
@@ -481,9 +510,13 @@ export default function Home() {
         </div>
         
         <div className="max-w-6xl mx-auto pt-8 border-t border-white/5 text-center text-sm text-muted-foreground/60 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p>© {new Date().getFullYear()} NovaSocial. All rights reserved.</p>
-          <div className="flex gap-4">
+          <p>© {new Date().getFullYear()} NovaSocial by Hamsogwiji. All rights reserved.</p>
+          <div className="flex gap-6 items-center">
             <span className="flex items-center gap-1"><ShieldCheck className="h-4 w-4" /> SSL Encrypted</span>
+            <span className="flex items-center gap-1 text-green-400/70">
+              <div className="h-3 w-3 rounded-full bg-green-500 flex items-center justify-center text-[8px] font-bold text-white">M</div>
+              M-PESA Accepted
+            </span>
           </div>
         </div>
       </footer>
